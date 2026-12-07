@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sécurisation du Fog Computing avec iFogSim - Guide du projet</title>
+<style>
+:root{
+  --bg:#ffffff;--text:#1f1f1e;--muted:#5f5e5a;--border:#d9d7cf;--soft:#f6f5f0;
+  --accent:#0f6e56;--accent-bg:#e1f5ee;--warn:#993c1d;--warn-bg:#faece7;
+  --code-bg:#f3f2ec;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1c1c1b;--text:#ecebe5;--muted:#b4b2a9;--border:#3a3a38;--soft:#262625;
+  --accent:#5dcaa5;--accent-bg:#04342c;--warn:#f0997b;--warn-bg:#4a1b0c;--code-bg:#232322;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--font)}
+.wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px}
+header{border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:24px}
+h1{font-size:30px;line-height:1.25;margin:0 0 6px;font-weight:600}
+h2{font-size:24px;margin:48px 0 12px;font-weight:600;border-bottom:1px solid var(--border);padding-bottom:6px}
+h3{font-size:19px;margin:32px 0 8px;font-weight:600}
+p{margin:10px 0}
+.meta{color:var(--muted);font-size:14px}
+nav.toc{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px 22px;margin:20px 0}
+nav.toc strong{display:block;margin-bottom:4px}
+nav.toc ol{margin:0;padding-left:20px}
+nav.toc a{color:var(--accent);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+.callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:10px 16px;margin:16px 0;border-radius:0 8px 8px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.callout p{margin:6px 0}
+code{font-family:var(--mono);font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5;margin:12px 0}
+pre code{background:none;padding:0;font-size:inherit}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:14px;color:var(--muted)}
+button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--border);background:var(--soft);color:var(--text);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+figure{margin:18px 0;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+figcaption{font-size:14px;color:var(--muted);padding:6px 8px 2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font)}
+svg .th{font-size:14px;font-weight:500;fill:var(--text)}
+svg .t{font-size:14px;fill:var(--text)}
+svg .ts{font-size:12px;fill:var(--muted)}
+svg .arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg .leader{stroke:var(--muted);stroke-width:.7;stroke-dasharray:4 3;fill:none}
+svg .dash{fill:none;stroke:var(--muted);stroke-width:.6;stroke-dasharray:4 4}
+svg .c-gray rect{fill:#f1efe8;stroke:#5f5e5a;stroke-width:.7}
+svg .c-gray .th{fill:#444441}svg .c-gray .ts{fill:#5f5e5a}
+svg .c-teal rect{fill:#e1f5ee;stroke:#0f6e56;stroke-width:.7}
+svg .c-teal .th{fill:#085041}svg .c-teal .ts{fill:#0f6e56}
+svg .c-coral rect{fill:#faece7;stroke:#993c1d;stroke-width:.7}
+svg .c-coral .th{fill:#712b13}svg .c-coral .ts{fill:#993c1d}
+svg .warn-t{fill:#993c1d}
+@media (prefers-color-scheme:dark){
+  svg .c-gray rect{fill:#444441;stroke:#b4b2a9}
+  svg .c-gray .th{fill:#f1efe8}svg .c-gray .ts{fill:#d3d1c7}
+  svg .c-teal rect{fill:#085041;stroke:#5dcaa5}
+  svg .c-teal .th{fill:#e1f5ee}svg .c-teal .ts{fill:#9fe1cb}
+  svg .c-coral rect{fill:#712b13;stroke:#f0997b}
+  svg .c-coral .th{fill:#faece7}svg .c-coral .ts{fill:#f5c4b3}
+  svg .warn-t{fill:#f0997b}
+}
+@media print{
+  nav.toc{display:none}button{display:none}
+  pre{white-space:pre-wrap;font-size:10px}
+  h2{page-break-after:avoid}figure,table{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Sécurisation du Fog Computing avec iFogSim</h1>
+  <div class="meta">Guide du projet · 7 décembre 2026 · version complétée</div>
+</header>
+
+<nav class="toc">
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#vue">Vue d'ensemble</a></li>
+    <li><a href="#infra">Infrastructure à présenter à la prof</a></li>
+    <li><a href="#appli">Application simulée</a></li>
+    <li><a href="#meca">Mécanismes de sécurité (avec schémas)</a></li>
+    <li><a href="#partie1">Partie 1 : mise en place commune</a></li>
+    <li><a href="#partie2">Partie 2 : tâche de la personne A (scénario de base)</a></li>
+    <li><a href="#orga">Organisation, jalons et suite du projet</a></li>
+  </ol>
+</nav>
+
+<h2 id="vue">Vue d'ensemble</h2>
+<p>Le projet mesure ce que coûte la sécurité dans une infrastructure fog : on simule un hôpital connecté avec iFogSim, puis on ajoute des protections et des attaques pour voir leur effet sur la latence, l'énergie et le réseau.</p>
+
+<div class="callout">
+  <p><strong>Le fog computing en deux phrases.</strong> Au lieu d'envoyer toutes les données des objets connectés (ici, des capteurs ECG de patients) vers un cloud lointain, on les traite sur des nœuds intermédiaires proches (les nœuds « fog »). Résultat : réponse plus rapide, moins de trafic vers le cloud, mais plus de points à protéger.</p>
+</div>
+<p><strong>iFogSim.</strong> C'est un simulateur Java : on ne déploie rien en vrai, on décrit par programme les appareils, les capteurs, l'application, et le simulateur calcule latence, consommation d'énergie, coût cloud et usage du réseau.</p>
+<div class="callout warn">
+  <p><strong>Limite à connaître.</strong> iFogSim ne contient aucune notion de sécurité. Notre travail est de l'ajouter nous-mêmes (surcoût de chiffrement, nœuds de confiance, attaques, détection) et de comparer avec la simulation de référence sans sécurité.</p>
+</div>
+
+<div class="tablewrap"><table>
+<tr><th>Étape</th><th>Ce qu'on fait</th><th>Qui</th></tr>
+<tr><td>1</td><td>Simulation de référence, sans sécurité</td><td>Personne A</td></tr>
+<tr><td>2</td><td>Ajout des mécanismes de sécurité et mesure de leur surcoût</td><td>Personne B</td></tr>
+<tr><td>3</td><td>Simulation des attaques, contre-mesures, graphiques comparatifs</td><td>Personne C</td></tr>
+</table></div>
+
+<h2 id="infra">Infrastructure à présenter à la prof</h2>
+<p>L'infrastructure simulée est un hôpital connecté à quatre niveaux : un cloud, un serveur d'hôpital, une passerelle par service et les wearables des patients (10 patients par défaut, 5 par service). Les données montent des patients vers le cloud et les alertes redescendent jusqu'à l'alarme du patient. Les nœuds colorés sont les nœuds fog, ceux qu'il faudra protéger. Les puissances (MIPS) et les latences sont celles du code de la partie 2.</p>
+
+<figure>
+<svg viewBox="0 0 680 480" role="img" aria-label="Infrastructure de l'hôpital connecté à quatre niveaux">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="ts" x="20" y="62">Niveau 0</text>
+<text class="ts" x="20" y="162">Niveau 1</text>
+<text class="ts" x="20" y="272">Niveau 2</text>
+<text class="ts" x="20" y="382">Niveau 3</text>
+<g class="c-gray"><rect x="240" y="30" width="200" height="56" rx="8"/>
+<text class="th" x="340" y="48" text-anchor="middle" dominant-baseline="central">Cloud</text>
+<text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">Dossiers patients</text></g>
+<line x1="340" y1="88" x2="340" y2="130" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="352" y="113">100 ms</text>
+<g class="c-teal"><rect x="240" y="132" width="200" height="56" rx="8"/>
+<text class="th" x="340" y="150" text-anchor="middle" dominant-baseline="central">Serveur hôpital</text>
+<text class="ts" x="340" y="170" text-anchor="middle" dominant-baseline="central">20 000 MIPS</text></g>
+<line x1="300" y1="190" x2="200" y2="240" class="arr" marker-end="url(#arrow)"/>
+<line x1="380" y1="190" x2="480" y2="240" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="236" y="222" text-anchor="end">4 ms</text>
+<text class="ts" x="444" y="222">4 ms</text>
+<g class="c-teal"><rect x="100" y="242" width="200" height="56" rx="8"/>
+<text class="th" x="200" y="260" text-anchor="middle" dominant-baseline="central">Passerelle service-0</text>
+<text class="ts" x="200" y="280" text-anchor="middle" dominant-baseline="central">10 000 MIPS</text></g>
+<g class="c-teal"><rect x="380" y="242" width="200" height="56" rx="8"/>
+<text class="th" x="480" y="260" text-anchor="middle" dominant-baseline="central">Passerelle service-1</text>
+<text class="ts" x="480" y="280" text-anchor="middle" dominant-baseline="central">10 000 MIPS</text></g>
+<line x1="200" y1="300" x2="200" y2="350" class="arr" marker-end="url(#arrow)"/>
+<line x1="480" y1="300" x2="480" y2="350" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="212" y="330">2 ms</text>
+<text class="ts" x="492" y="330">2 ms</text>
+<g class="c-teal"><rect x="100" y="352" width="200" height="56" rx="8"/>
+<text class="th" x="200" y="370" text-anchor="middle" dominant-baseline="central">5 wearables patients</text>
+<text class="ts" x="200" y="390" text-anchor="middle" dominant-baseline="central">1 000 MIPS, ECG, alarme</text></g>
+<g class="c-teal"><rect x="380" y="352" width="200" height="56" rx="8"/>
+<text class="th" x="480" y="370" text-anchor="middle" dominant-baseline="central">5 wearables patients</text>
+<text class="ts" x="480" y="390" text-anchor="middle" dominant-baseline="central">1 000 MIPS, ECG, alarme</text></g>
+<g class="c-gray"><rect x="100" y="436" width="14" height="14" rx="3"/></g>
+<text class="ts" x="122" y="448">Cloud (hors fog)</text>
+<g class="c-teal"><rect x="280" y="436" width="14" height="14" rx="3"/></g>
+<text class="ts" x="302" y="448">Nœuds fog à protéger</text>
+</svg>
+<figcaption>Figure 1 : topologie à quatre niveaux, avec les latences des liaisons montantes.</figcaption>
+</figure>
+
+<div class="tablewrap"><table>
+<tr><th>Niveau</th><th>Rôle dans l'hôpital connecté</th><th>Pourquoi c'est un point à protéger</th></tr>
+<tr><td>Wearables patients</td><td>Portent le capteur ECG et l'alarme, font la collecte</td><td>Appareils peu puissants (1 000 MIPS), faciles à compromettre ou à usurper</td></tr>
+<tr><td>Passerelles de service</td><td>Reçoivent les données de plusieurs patients et les analysent</td><td>Un seul nœud compromis touche tout un service</td></tr>
+<tr><td>Serveur de l'hôpital</td><td>Agrège les services, relaie vers le cloud</td><td>Point de passage de tout le trafic de l'hôpital</td></tr>
+<tr><td>Cloud</td><td>Stocke les dossiers patients</td><td>Contient les données sensibles, loin des patients (100 ms)</td></tr>
+</table></div>
+
+<h2 id="appli">Application simulée</h2>
+<p>L'application est un graphe de trois modules (<code>collecte</code>, <code>analyse_ecg</code>, <code>stockage_dossier</code>) reliés par des tuples, c'est-à-dire des messages. iFogSim mesure le temps que met un échantillon ECG à déclencher l'alarme du patient.</p>
+<p>Un tuple est un message échangé entre deux éléments : il a une taille réseau (octets à transmettre) et une charge de calcul (millions d'instructions, MI, à exécuter par le nœud qui le reçoit). C'est sur ces deux valeurs que B jouera pour simuler le chiffrement : un tuple chiffré est plus gros et coûte plus de calcul.</p>
+
+<div class="tablewrap"><table>
+<tr><th>Tuple</th><th>De → vers</th><th>Sens</th><th>Taille réseau (octets)</th><th>Calcul (MI)</th></tr>
+<tr><td>ECG</td><td>capteur → collecte</td><td>montant</td><td>500</td><td>3 000</td></tr>
+<tr><td>DONNEES</td><td>collecte → analyse_ecg</td><td>montant</td><td>500</td><td>20 000</td></tr>
+<tr><td>RESULTAT</td><td>analyse_ecg → stockage_dossier</td><td>montant, périodique (période 100)</td><td>1 000</td><td>1 000</td></tr>
+<tr><td>ALERTE</td><td>analyse_ecg → collecte</td><td>descendant</td><td>500</td><td>14</td></tr>
+<tr><td>NOTIFICATION</td><td>collecte → alarme</td><td>descendant</td><td>500</td><td>1 000</td></tr>
+</table></div>
+<p>La sélectivité règle combien de tuples sortent par tuple entrant : <code>collecte</code> produit 0,9 DONNEES par ECG reçu, <code>analyse_ecg</code> produit 1 ALERTE par DONNEES reçu et <code>collecte</code> produit 1 NOTIFICATION par ALERTE reçue.</p>
+
+<h2 id="meca">Mécanismes de sécurité à simuler</h2>
+<p>Quatre mécanismes s'ajoutent à la simulation de base. Chacun se traduit par une modification précise du code iFogSim et se compare à la référence avec les mêmes indicateurs (latence, énergie, coût cloud, usage réseau).</p>
+
+<div class="tablewrap"><table>
+<tr><th>Mécanisme</th><th>Ce qu'on modifie dans iFogSim</th><th>Ce qu'on compare à la référence</th><th>Qui</th></tr>
+<tr><td>Chiffrement et authentification</td><td>Un module ajouté, des tuples plus gros et plus coûteux en calcul</td><td>Latence, énergie, usage réseau</td><td>B</td></tr>
+<tr><td>Placement de confiance</td><td>Un niveau de confiance par nœud, une règle de placement des modules</td><td>Latence (sauts en plus), coût</td><td>B</td></tr>
+<tr><td>Attaques : DDoS et nœud compromis</td><td>Débit d'un capteur, nœud qui abandonne ou retarde des tuples</td><td>Latence des patients sains, tuples perdus (mesure à ajouter)</td><td>C</td></tr>
+<tr><td>Détection et blocage</td><td>Un module de détection par seuil</td><td>Attaques bloquées, surcoût de la détection</td><td>C</td></tr>
+</table></div>
+
+<h3>1. Chiffrement et authentification</h3>
+<p>Le chiffrement rend les données illisibles pour quiconque les intercepte, et l'authentification (signature) prouve qu'un message vient bien d'un appareil connu. Les deux protègent les échanges entre patients et passerelles, mais coûtent du calcul et ajoutent des octets à chaque message.</p>
+<p>Dans iFogSim, rien de cela n'existe : on le représente par son coût. On ajoute un module (ici <code>securite</code>) entre <code>collecte</code> et <code>analyse_ecg</code>, puis on augmente la taille réseau et le calcul des tuples concernés. Les pourcentages d'augmentation sont des paramètres à fixer et à justifier dans le rapport (par exemple à partir d'articles sur le coût d'AES ou d'une signature sur objet connecté) ; iFogSim ne les fournit pas.</p>
+
+<figure>
+<svg viewBox="0 0 680 290" role="img" aria-label="Chaîne de modules avec et sans sécurité">
+<defs><marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="th" x="40" y="34">Référence</text>
+<g class="c-gray"><rect x="40" y="50" width="110" height="44" rx="8"/><text class="th" x="95" y="72" text-anchor="middle" dominant-baseline="central">ECG</text></g>
+<g class="c-gray"><rect x="203" y="50" width="110" height="44" rx="8"/><text class="th" x="258" y="72" text-anchor="middle" dominant-baseline="central">collecte</text></g>
+<g class="c-gray"><rect x="366" y="50" width="110" height="44" rx="8"/><text class="th" x="421" y="72" text-anchor="middle" dominant-baseline="central">analyse_ecg</text></g>
+<line x1="152" y1="72" x2="201" y2="72" class="arr" marker-end="url(#arrow2)"/>
+<line x1="315" y1="72" x2="364" y2="72" class="arr" marker-end="url(#arrow2)"/>
+<text class="th" x="40" y="154">Avec chiffrement et authentification</text>
+<g class="c-gray"><rect x="40" y="170" width="110" height="44" rx="8"/><text class="th" x="95" y="192" text-anchor="middle" dominant-baseline="central">ECG</text></g>
+<g class="c-gray"><rect x="203" y="170" width="110" height="44" rx="8"/><text class="th" x="258" y="192" text-anchor="middle" dominant-baseline="central">collecte</text></g>
+<g class="c-coral"><rect x="366" y="170" width="110" height="44" rx="8"/><text class="th" x="421" y="192" text-anchor="middle" dominant-baseline="central">securite</text></g>
+<g class="c-gray"><rect x="529" y="170" width="110" height="44" rx="8"/><text class="th" x="584" y="192" text-anchor="middle" dominant-baseline="central">analyse_ecg</text></g>
+<line x1="152" y1="192" x2="201" y2="192" class="arr" marker-end="url(#arrow2)"/>
+<line x1="315" y1="192" x2="364" y2="192" class="arr" stroke="#D85A30" marker-end="url(#arrow2)"/>
+<line x1="478" y1="192" x2="527" y2="192" class="arr" stroke="#D85A30" marker-end="url(#arrow2)"/>
+<text class="ts warn-t" x="339" y="180" text-anchor="middle">+x %</text>
+<text class="ts warn-t" x="502" y="180" text-anchor="middle">+x %</text>
+<text class="ts" x="40" y="250">+x % = octets et calcul (MI) en plus par tuple, à fixer et justifier</text>
+</svg>
+<figcaption>Figure 2 : un module <code>securite</code> est inséré et les tuples concernés deviennent plus lourds.</figcaption>
+</figure>
+<p><strong>Résultat attendu :</strong> latence, énergie et usage réseau plus élevés que la référence ; l'écart est le prix de la protection.</p>
+
+<h3>2. Placement de confiance</h3>
+<p>Chaque nœud reçoit un niveau de confiance. Un nœud peu fiable ne fait que relayer : son module <code>analyse_ecg</code> est exécuté sur le serveur d'hôpital. On y gagne en sécurité, mais on paie un saut réseau de plus, donc plus de latence et un coût différent. Cette règle demande une politique de placement personnalisée, à écrire en Java à la place de <code>ModulePlacementEdgewards</code>.</p>
+
+<figure>
+<svg viewBox="0 0 680 400" role="img" aria-label="Placement de confiance des modules">
+<defs><marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-teal"><rect x="240" y="30" width="200" height="56" rx="8"/>
+<text class="th" x="340" y="48" text-anchor="middle" dominant-baseline="central">Serveur hôpital</text>
+<text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">analyse_ecg de service-1</text></g>
+<g class="c-teal"><rect x="100" y="150" width="200" height="56" rx="8"/>
+<text class="th" x="200" y="168" text-anchor="middle" dominant-baseline="central">service-0, confiance haute</text>
+<text class="ts" x="200" y="188" text-anchor="middle" dominant-baseline="central">analyse_ecg ici</text></g>
+<g class="c-coral"><rect x="380" y="150" width="200" height="56" rx="8"/>
+<text class="th" x="480" y="168" text-anchor="middle" dominant-baseline="central">service-1, confiance basse</text>
+<text class="ts" x="480" y="188" text-anchor="middle" dominant-baseline="central">simple relais</text></g>
+<g class="c-gray"><rect x="100" y="270" width="200" height="44" rx="8"/><text class="th" x="200" y="292" text-anchor="middle" dominant-baseline="central">5 patients</text></g>
+<g class="c-gray"><rect x="380" y="270" width="200" height="44" rx="8"/><text class="th" x="480" y="292" text-anchor="middle" dominant-baseline="central">5 patients</text></g>
+<line x1="200" y1="268" x2="200" y2="208" class="arr" marker-end="url(#arrow3)"/>
+<line x1="480" y1="268" x2="480" y2="208" class="arr" marker-end="url(#arrow3)"/>
+<line x1="260" y1="148" x2="290" y2="88" class="leader"/>
+<line x1="450" y1="148" x2="420" y2="88" class="arr" stroke="#D85A30" marker-end="url(#arrow3)"/>
+<text class="ts warn-t" x="462" y="124">saut en plus</text>
+<g class="c-teal"><rect x="100" y="350" width="14" height="14" rx="3"/></g>
+<text class="ts" x="122" y="362">Nœud de confiance</text>
+<g class="c-coral"><rect x="300" y="350" width="14" height="14" rx="3"/></g>
+<text class="ts" x="322" y="362">Nœud peu fiable</text>
+</svg>
+<figcaption>Figure 3 : l'analyse du service peu fiable est déplacée vers le serveur d'hôpital.</figcaption>
+</figure>
+<p><strong>Résultat attendu :</strong> latence plus élevée à cause du saut supplémentaire, coût de calcul déplacé vers l'hôpital.</p>
+
+<h3>3. Attaques : DDoS et nœud compromis</h3>
+<p>Deux scénarios à simuler. Dans le <strong>DDoS</strong>, un patient attaquant émet des ECG à très haute fréquence et sature la passerelle, ce qui pénalise les patients sains. Dans le <strong>nœud compromis</strong>, une passerelle abandonne ou retarde une partie des tuples qui la traversent. On mesure la latence des patients sains et le nombre de tuples perdus (cette dernière mesure n'existe pas dans iFogSim, il faudra l'ajouter).</p>
+
+<figure>
+<svg viewBox="0 0 680 350" role="img" aria-label="Deux attaques : DDoS et nœud compromis">
+<defs><marker id="arrow4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="dash" x="30" y="10" width="300" height="320" rx="12"/>
+<rect class="dash" x="350" y="10" width="300" height="320" rx="12"/>
+<text class="th" x="180" y="34" text-anchor="middle">Attaque DDoS</text>
+<text class="th" x="500" y="34" text-anchor="middle">Nœud compromis</text>
+<g class="c-gray"><rect x="110" y="56" width="140" height="44" rx="8"/><text class="th" x="180" y="78" text-anchor="middle" dominant-baseline="central">hôpital</text></g>
+<g class="c-gray"><rect x="110" y="150" width="140" height="56" rx="8"/><text class="th" x="180" y="168" text-anchor="middle" dominant-baseline="central">service-0</text><text class="ts" x="180" y="188" text-anchor="middle" dominant-baseline="central">saturée</text></g>
+<g class="c-gray"><rect x="46" y="260" width="84" height="44" rx="8"/><text class="th" x="88" y="282" text-anchor="middle" dominant-baseline="central">sain</text></g>
+<g class="c-gray"><rect x="140" y="260" width="84" height="44" rx="8"/><text class="th" x="182" y="282" text-anchor="middle" dominant-baseline="central">sain</text></g>
+<g class="c-coral"><rect x="234" y="260" width="84" height="44" rx="8"/><text class="th" x="276" y="282" text-anchor="middle" dominant-baseline="central">attaquant</text></g>
+<line x1="88" y1="258" x2="150" y2="208" class="arr" marker-end="url(#arrow4)"/>
+<line x1="182" y1="258" x2="180" y2="208" class="arr" marker-end="url(#arrow4)"/>
+<line x1="276" y1="258" x2="214" y2="208" class="arr" stroke="#D85A30" stroke-width="3" marker-end="url(#arrow4)"/>
+<line x1="180" y1="148" x2="180" y2="102" class="arr" marker-end="url(#arrow4)"/>
+<g class="c-gray"><rect x="430" y="56" width="140" height="44" rx="8"/><text class="th" x="500" y="78" text-anchor="middle" dominant-baseline="central">hôpital</text></g>
+<g class="c-coral"><rect x="430" y="150" width="140" height="56" rx="8"/><text class="th" x="500" y="168" text-anchor="middle" dominant-baseline="central">service-1</text><text class="ts" x="500" y="188" text-anchor="middle" dominant-baseline="central">perd ou retarde</text></g>
+<g class="c-gray"><rect x="420" y="260" width="100" height="44" rx="8"/><text class="th" x="470" y="282" text-anchor="middle" dominant-baseline="central">patients</text></g>
+<g class="c-gray"><rect x="530" y="260" width="100" height="44" rx="8"/><text class="th" x="580" y="282" text-anchor="middle" dominant-baseline="central">patients</text></g>
+<line x1="470" y1="258" x2="480" y2="208" class="arr" marker-end="url(#arrow4)"/>
+<line x1="580" y1="258" x2="520" y2="208" class="arr" marker-end="url(#arrow4)"/>
+<line x1="500" y1="148" x2="500" y2="102" class="leader"/>
+<text class="ts" x="512" y="128">tuples perdus</text>
+</svg>
+<figcaption>Figure 4 : à gauche le DDoS (flèche épaisse = débit excessif), à droite la passerelle compromise.</figcaption>
+</figure>
+<p><strong>Résultat attendu :</strong> latence des patients sains en hausse (DDoS), tuples perdus ou retardés (nœud compromis). Ces valeurs sont le point de comparaison de la contre-mesure.</p>
+
+<h3>4. Détection et blocage</h3>
+<p>Un module de détection compte le débit de chaque capteur. Sous le seuil, les tuples sont transmis normalement ; au-dessus, ils sont bloqués. On mesure combien d'attaques sont bloquées et ce que la détection coûte elle-même en calcul et en latence. Le seuil est un paramètre à fixer et à justifier.</p>
+
+<figure>
+<svg viewBox="0 0 680 250" role="img" aria-label="Détection par seuil">
+<defs><marker id="arrow5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="40" y="100" width="130" height="56" rx="8"/><text class="th" x="105" y="118" text-anchor="middle" dominant-baseline="central">Tuples ECG</text><text class="ts" x="105" y="138" text-anchor="middle" dominant-baseline="central">de chaque capteur</text></g>
+<g class="c-teal"><rect x="240" y="100" width="150" height="56" rx="8"/><text class="th" x="315" y="118" text-anchor="middle" dominant-baseline="central">Détection</text><text class="ts" x="315" y="138" text-anchor="middle" dominant-baseline="central">seuil de débit</text></g>
+<g class="c-gray"><rect x="480" y="40" width="160" height="56" rx="8"/><text class="th" x="560" y="58" text-anchor="middle" dominant-baseline="central">Transmis</text><text class="ts" x="560" y="78" text-anchor="middle" dominant-baseline="central">débit ≤ seuil</text></g>
+<g class="c-coral"><rect x="480" y="160" width="160" height="56" rx="8"/><text class="th" x="560" y="178" text-anchor="middle" dominant-baseline="central">Bloqué</text><text class="ts" x="560" y="198" text-anchor="middle" dominant-baseline="central">débit &gt; seuil</text></g>
+<line x1="172" y1="128" x2="238" y2="128" class="arr" marker-end="url(#arrow5)"/>
+<line x1="392" y1="115" x2="478" y2="72" class="arr" marker-end="url(#arrow5)"/>
+<line x1="392" y1="141" x2="478" y2="184" class="arr" stroke="#D85A30" marker-end="url(#arrow5)"/>
+</svg>
+<figcaption>Figure 5 : détection par seuil de débit, avec blocage des capteurs au-dessus du seuil.</figcaption>
+</figure>
+<p><strong>Résultat attendu :</strong> la latence des patients sains revient proche de la référence pendant l'attaque ; le surcoût de la détection reste à mesurer.</p>
+
+<h2 id="partie1">Partie 1 : mise en place commune</h2>
+<p>À faire ensemble le premier jour : un dépôt GitHub partagé, le même Java chez les trois, et un premier exemple iFogSim qui tourne sur chaque machine. Le dépôt iFogSim n'est pas un projet Maven : il contient ses bibliothèques dans le dossier <code>jars/</code>, donc pas de <code>pom.xml</code> à importer.</p>
+
+<h3>Étape 1 : installer les outils (chacune)</h3>
+<ol>
+<li><strong>JDK</strong> : Java 17 ou plus récent (le code de ce guide a été compilé et exécuté avec le JDK 21). Vérification dans un terminal : <code>java -version</code> puis <code>javac -version</code>.</li>
+<li><strong>Git</strong> : <code>git --version</code> doit répondre.</li>
+<li><strong>IntelliJ IDEA Community</strong> (gratuit) : c'est l'IDE le plus simple pour démarrer. Eclipse fonctionne aussi.</li>
+</ol>
+
+<h3>Étape 2 : créer le dépôt partagé (une seule personne)</h3>
+<ol>
+<li>Se connecter à GitHub, ouvrir <code>https://github.com/Cloudslab/iFogSim</code>, cliquer sur <strong>Fork</strong>.</li>
+<li>Dans le fork : Settings → Collaborators → Add people, ajouter les deux autres membres.</li>
+<li>Chacune clone ensuite le fork (remplacer NOM par le compte GitHub du fork) :</li>
+</ol>
+<pre><code>git clone https://github.com/NOM/iFogSim.git
+cd iFogSim</code></pre>
+
+<h3>Étape 3 : ouvrir le projet dans IntelliJ</h3>
+<ol>
+<li>File → Open, choisir le dossier <code>iFogSim</code>.</li>
+<li>File → Project Structure → Project : choisir le SDK (votre JDK).</li>
+<li>Modules : clic droit sur le dossier <code>src</code> → Sources.</li>
+<li>Libraries → + → Java : sélectionner tous les <code>.jar</code> du dossier <code>jars</code>, puis aussi <code>jars/commons-math3-3.5/commons-math3-3.5.jar</code>. Valider avec OK.</li>
+</ol>
+
+<h3>Étape 4 : vérifier que tout marche</h3>
+<ol>
+<li>Ouvrir <code>src/org/fog/test/perfeval/VRGameFog.java</code>.</li>
+<li>Clic droit sur le fichier → Run 'VRGameFog.main()'.</li>
+<li>Résultat attendu dans la console : un bloc RESULTS, puis APPLICATION LOOP DELAYS avec une valeur proche de 229 ms, puis la consommation d'énergie de chaque appareil. Si vous voyez ça, l'environnement est bon.</li>
+</ol>
+
+<h3>Étape 5 : ajouter le code du projet</h3>
+<ol>
+<li>Dans <code>src</code>, créer le package <code>projet.fogsec</code> (clic droit sur src → New → Package).</li>
+<li>Y créer la classe <code>ScenarioBase</code> et coller le code de la partie 2.</li>
+<li>Lancer <code>ScenarioBase.main()</code> : un dossier <code>resultats</code> apparaît à la racine du projet avec le fichier <code>resultats.csv</code>.</li>
+</ol>
+
+<h3>Étape 6 : règles Git à trois</h3>
+<div class="tablewrap"><table>
+<tr><th>Règle</th><th>Pourquoi</th></tr>
+<tr><td>Une branche par personne : <code>git checkout -b feature/prenom</code></td><td>Personne ne casse le travail des autres</td></tr>
+<tr><td>Jamais de commit direct sur <code>main</code></td><td><code>main</code> reste toujours exécutable</td></tr>
+<tr><td>Pull request relue par un autre membre avant fusion</td><td>Une deuxième paire d'yeux évite les erreurs</td></tr>
+<tr><td><code>git pull</code> avant de commencer à travailler</td><td>Évite les conflits</td></tr>
+<tr><td>Chacune travaille dans ses propres fichiers (<code>ScenarioBase</code>, <code>ScenarioSecurite</code>, <code>ScenarioAttaques</code>)</td><td>Peu de conflits de fusion</td></tr>
+</table></div>
+
+<h3>Variante sans IDE (terminal, Linux ou macOS)</h3>
+<p>Depuis le dossier <code>iFogSim</code>, ces commandes compilent tout et lancent le scénario :</p>
+<pre><code>find src -name "*.java" &gt; sources.txt
+mkdir -p out
+javac -nowarn -encoding UTF-8 -cp "jars/*:jars/commons-math3-3.5/*" -d out @sources.txt
+java -cp "out:jars/*:jars/commons-math3-3.5/*" projet.fogsec.ScenarioBase</code></pre>
+<p>Sous Windows, remplacer <code>:</code> par <code>;</code> dans les classpath et créer <code>sources.txt</code> avec <code>dir /s /b src\*.java &gt; sources.txt</code>.</p>
+
+<h2 id="partie2">Partie 2 : tâche de la personne A, scénario de base</h2>
+<p>La personne A construit la simulation de référence sans aucune sécurité : c'est le point de comparaison de tout le projet. Le code ci-dessous a été compilé et exécuté avec iFogSim2 et le JDK 21 ; il affiche les mesures et les écrit dans <code>resultats/resultats.csv</code>.</p>
+
+<h3>Le code complet</h3>
+<div class="codehead"><span>Fichier <code>src/projet/fogsec/ScenarioBase.java</code> (à coller tel quel)</span><button type="button" id="copybtn">Copier le code</button></div>
+<pre><code id="code">package projet.fogsec;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.LinkedList;
+import java.util.List;
+
+import org.cloudbus.cloudsim.Host;
+import org.cloudbus.cloudsim.Log;
+import org.cloudbus.cloudsim.Pe;
+import org.cloudbus.cloudsim.Storage;
+import org.cloudbus.cloudsim.core.CloudSim;
+import org.cloudbus.cloudsim.power.PowerHost;
+import org.cloudbus.cloudsim.provisioners.RamProvisionerSimple;
+import org.cloudbus.cloudsim.sdn.overbooking.BwProvisionerOverbooking;
+import org.cloudbus.cloudsim.sdn.overbooking.PeProvisionerOverbooking;
+import org.fog.application.AppEdge;
+import org.fog.application.AppLoop;
+import org.fog.application.Application;
+import org.fog.application.selectivity.FractionalSelectivity;
+import org.fog.entities.Actuator;
+import org.fog.entities.FogBroker;
+import org.fog.entities.FogDevice;
+import org.fog.entities.FogDeviceCharacteristics;
+import org.fog.entities.Sensor;
+import org.fog.entities.Tuple;
+import org.fog.placement.Controller;
+import org.fog.placement.ModuleMapping;
+import org.fog.placement.ModulePlacementEdgewards;
+import org.fog.policy.AppModuleAllocationPolicy;
+import org.fog.scheduler.StreamOperatorScheduler;
+import org.fog.utils.Config;
+import org.fog.utils.FogLinearPowerModel;
+import org.fog.utils.FogUtils;
+import org.fog.utils.NetworkUsageMonitor;
+import org.fog.utils.TimeKeeper;
+import org.fog.utils.distribution.DeterministicDistribution;
+
+/**
+ * SCENARIO DE BASE (SANS SECURITE) - Surveillance de patients (e-sante) en Fog Computing.
+ *
+ * Topologie : Cloud (niveau 0) -&gt; Serveur hopital (niveau 1) -&gt; Passerelles de services (niveau 2)
+ *             -&gt; Wearables des patients (niveau 3) avec capteur ECG + actuateur ALARME
+ *
+ * Application (graphe de modules) :
+ *   ECG (capteur) -&gt; collecte -&gt; analyse_ecg -&gt; stockage_dossier (cloud)
+ *                       ^            |
+ *                       |------------+  (ALERTE renvoyee vers le patient) -&gt; ALARME (actuateur)
+ */
+public class ScenarioBase {
+
+    static List&lt;FogDevice&gt; fogDevices = new ArrayList&lt;FogDevice&gt;();
+    static List&lt;Sensor&gt; sensors = new ArrayList&lt;Sensor&gt;();
+    static List&lt;Actuator&gt; actuators = new ArrayList&lt;Actuator&gt;();
+
+    // ---- Parametres de l'experience (modifiables) ----
+    static int nbServices = 2;               // nombre de passerelles fog (services de l'hopital)
+    static int nbPatientsParService = 5;     // patients par passerelle
+    static double ecgIntervalMs = 20;         // intervalle d'emission du capteur ECG (ms)
+    static int dureeSimulationMs = 2000;     // duree simulee
+    static double calculDonnees = 20000;     // calcul (MI) du tuple DONNEES = charge du module analyse_ecg
+
+    public static void main(String[] args) {
+        // Arguments optionnels : nbServices nbPatientsParService ecgIntervalMs calculDonnees
+        if (args.length &gt;= 1) nbServices = Integer.parseInt(args[0]);
+        if (args.length &gt;= 2) nbPatientsParService = Integer.parseInt(args[1]);
+        if (args.length &gt;= 3) ecgIntervalMs = Double.parseDouble(args[2]);
+        if (args.length &gt;= 4) calculDonnees = Double.parseDouble(args[3]);
+
+        Log.printLine("Demarrage du scenario de base (sans securite)...");
+        try {
+            Log.disable();
+            Config.MAX_SIMULATION_TIME = dureeSimulationMs;
+            Config.ENABLE_DYNAMIC_CLUSTERING = false;
+
+            CloudSim.init(1, Calendar.getInstance(), false);
+
+            String appId = "esante";
+            FogBroker broker = new FogBroker("broker");
+
+            Application application = creerApplication(appId, broker.getId());
+            application.setUserId(broker.getId());
+
+            creerInfrastructure(broker.getId(), appId);
+
+            // Le module "stockage_dossier" est impose au cloud ; les autres sont places
+            // automatiquement du bord (patients) vers le cloud (politique Edge-ward).
+            ModuleMapping moduleMapping = ModuleMapping.createModuleMapping();
+            moduleMapping.addModuleToDevice("stockage_dossier", "cloud");
+
+            Controller controller = new Controller("master-controller", fogDevices, sensors, actuators);
+            controller.submitApplication(application, 0,
+                    new ModulePlacementEdgewards(fogDevices, sensors, actuators, application, moduleMapping));
+
+            // iFogSim appelle System.exit(0) a la fin de la simulation : on exporte donc
+            // les mesures dans un "shutdown hook", execute juste avant l'arret du programme.
+            final Application appFinale = application;
+            Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        exporterMesures("base_sans_securite", appFinale);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            }));
+
+            TimeKeeper.getInstance().setSimulationStartTime(Calendar.getInstance().getTimeInMillis());
+            CloudSim.startSimulation();
+            CloudSim.stopSimulation();
+
+            Log.printLine("Scenario de base termine.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            Log.printLine("Erreur pendant la simulation");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    //  INFRASTRUCTURE PHYSIQUE
+    // ------------------------------------------------------------------
+    private static void creerInfrastructure(int userId, String appId) {
+        // Cloud : tres puissant, loin (latence 100 ms vers le serveur hopital)
+        FogDevice cloud = creerNoeud("cloud", 44800, 40000, 100, 10000, 0, 0.01, 16 * 103, 16 * 83.25);
+        cloud.setParentId(-1);
+
+        // Serveur de l'hopital (noeud fog de niveau 1)
+        FogDevice hopital = creerNoeud("hopital", 20000, 8000, 10000, 10000, 1, 0.0, 107.339, 83.4333);
+        hopital.setParentId(cloud.getId());
+        hopital.setUplinkLatency(100);
+
+        fogDevices.add(cloud);
+        fogDevices.add(hopital);
+
+        for (int i = 0; i &lt; nbServices; i++) {
+            FogDevice service = creerNoeud("service-" + i, 10000, 4000, 10000, 10000, 2, 0.0, 107.339, 83.4333);
+            service.setParentId(hopital.getId());
+            service.setUplinkLatency(4);
+            fogDevices.add(service);
+
+            for (int j = 0; j &lt; nbPatientsParService; j++) {
+                String id = i + "-" + j;
+                FogDevice wearable = creerNoeud("patient-" + id, 1000, 1000, 10000, 270, 3, 0, 87.53, 82.44);
+                wearable.setParentId(service.getId());
+                wearable.setUplinkLatency(2);
+                fogDevices.add(wearable);
+
+                Sensor ecg = new Sensor("ecg-" + id, "ECG", userId, appId,
+                        new DeterministicDistribution(ecgIntervalMs));
+                ecg.setGatewayDeviceId(wearable.getId());
+                ecg.setLatency(6.0);
+                sensors.add(ecg);
+
+                Actuator alarme = new Actuator("alarme-" + id, userId, appId, "ALARME");
+                alarme.setGatewayDeviceId(wearable.getId());
+                alarme.setLatency(1.0);
+                actuators.add(alarme);
+            }
+        }
+    }
+
+    private static FogDevice creerNoeud(String nom, long mips, int ram, long upBw, long downBw,
+                                        int niveau, double coutParMips, double puissanceActive, double puissanceRepos) {
+        List&lt;Pe&gt; peList = new ArrayList&lt;Pe&gt;();
+        peList.add(new Pe(0, new PeProvisionerOverbooking(mips)));
+
+        PowerHost host = new PowerHost(
+                FogUtils.generateEntityId(),
+                new RamProvisionerSimple(ram),
+                new BwProvisionerOverbooking(10000),
+                1000000,
+                peList,
+                new StreamOperatorScheduler(peList),
+                new FogLinearPowerModel(puissanceActive, puissanceRepos));
+
+        List&lt;Host&gt; hostList = new ArrayList&lt;Host&gt;();
+        hostList.add(host);
+
+        FogDeviceCharacteristics caracteristiques = new FogDeviceCharacteristics(
+                "x86", "Linux", "Xen", host, 10.0, 3.0, 0.05, 0.001, 0.0);
+
+        FogDevice noeud = null;
+        try {
+            noeud = new FogDevice(nom, caracteristiques, new AppModuleAllocationPolicy(hostList),
+                    new LinkedList&lt;Storage&gt;(), 10, upBw, downBw, 0, coutParMips);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        noeud.setLevel(niveau);
+        return noeud;
+    }
+
+    // ------------------------------------------------------------------
+    //  APPLICATION (graphe de modules et de tuples)
+    // ------------------------------------------------------------------
+    @SuppressWarnings({"serial"})
+    private static Application creerApplication(String appId, int userId) {
+        Application app = Application.createApplication(appId, userId);
+
+        // Modules (sommets) : nom, taille RAM
+        app.addAppModule("collecte", 10);
+        app.addAppModule("analyse_ecg", 10);
+        app.addAppModule("stockage_dossier", 10);
+
+        // Aretes : source, destination, CPU du tuple (MI), taille reseau (octets), type, sens, nature
+        app.addAppEdge("ECG", "collecte", 3000, 500, "ECG", Tuple.UP, AppEdge.SENSOR);
+        app.addAppEdge("collecte", "analyse_ecg", calculDonnees, 500, "DONNEES", Tuple.UP, AppEdge.MODULE);
+        app.addAppEdge("analyse_ecg", "stockage_dossier", 100, 1000, 1000, "RESULTAT", Tuple.UP, AppEdge.MODULE); // periodique
+        app.addAppEdge("analyse_ecg", "collecte", 14, 500, "ALERTE", Tuple.DOWN, AppEdge.MODULE);
+        app.addAppEdge("collecte", "ALARME", 1000, 500, "NOTIFICATION", Tuple.DOWN, AppEdge.ACTUATOR);
+
+        // Selectivite : combien de tuples sortants par tuple entrant
+        app.addTupleMapping("collecte", "ECG", "DONNEES", new FractionalSelectivity(0.9));
+        app.addTupleMapping("analyse_ecg", "DONNEES", "ALERTE", new FractionalSelectivity(1.0));
+        app.addTupleMapping("collecte", "ALERTE", "NOTIFICATION", new FractionalSelectivity(1.0));
+
+        // Boucle dont on mesure la latence de bout en bout
+        final AppLoop boucle = new AppLoop(new ArrayList&lt;String&gt;() {{
+            add("ECG"); add("collecte"); add("analyse_ecg"); add("collecte"); add("ALARME");
+        }});
+        List&lt;AppLoop&gt; boucles = new ArrayList&lt;AppLoop&gt;() {{ add(boucle); }};
+        app.setLoops(boucles);
+        return app;
+    }
+
+    // ------------------------------------------------------------------
+    //  MESURES -&gt; affichage + fichier CSV (resultats/resultats.csv)
+    // ------------------------------------------------------------------
+    static void exporterMesures(String nomScenario, Application app) throws Exception {
+        int idBoucle = app.getLoops().get(0).getLoopId();
+        Double latenceMoy = TimeKeeper.getInstance().getLoopIdToCurrentAverage().get(idBoucle);
+        double latence = (latenceMoy == null) ? Double.NaN : latenceMoy;
+
+        double energie = 0;
+        for (FogDevice d : fogDevices) energie += d.getEnergyConsumption();
+
+        double cout = 0;
+        for (FogDevice d : fogDevices) if (d.getName().equals("cloud")) cout = d.getTotalCost();
+
+        double reseau = NetworkUsageMonitor.getNetworkUsage() / Config.MAX_SIMULATION_TIME;
+
+        System.out.println("===== MESURES [" + nomScenario + "] =====");
+        System.out.println("Latence moyenne de la boucle (ms) : " + latence);
+        System.out.println("Energie totale (J)                : " + energie);
+        System.out.println("Cout cloud                        : " + cout);
+        System.out.println("Usage reseau                      : " + reseau);
+
+        File dossier = new File("resultats");
+        dossier.mkdirs();
+        File csv = new File(dossier, "resultats.csv");
+        boolean nouveau = !csv.exists();
+        try (PrintWriter pw = new PrintWriter(new FileWriter(csv, true))) {
+            if (nouveau) pw.println("scenario;services;patients_par_service;intervalle_ecg_ms;calcul_donnees_MI;latence_ms;energie_J;cout_cloud;usage_reseau");
+            pw.println(nomScenario + ";" + nbServices + ";" + nbPatientsParService + ";" + ecgIntervalMs
+                    + ";" + calculDonnees + ";" + latence + ";" + energie + ";" + cout + ";" + reseau);
+        }
+    }
+}</code></pre>
+
+<h3>Ce que fait chaque partie</h3>
+<div class="tablewrap"><table>
+<tr><th>Partie du code</th><th>Rôle</th><th>Ce que vous modifierez plus tard</th></tr>
+<tr><td><code>creerInfrastructure</code></td><td>Crée le cloud, le serveur de l'hôpital, les passerelles et les wearables, avec leur puissance (MIPS), RAM, débit et latence</td><td>B et C ajouteront des attributs (niveau de confiance, nœud malveillant)</td></tr>
+<tr><td><code>creerNoeud</code></td><td>Fabrique un appareil fog (processeur, mémoire, modèle de consommation)</td><td>Rarement</td></tr>
+<tr><td><code>creerApplication</code></td><td>Décrit les modules, les tuples qui circulent entre eux et la boucle mesurée</td><td>B ajoutera un module de sécurité et alourdira les tuples</td></tr>
+<tr><td><code>ModulePlacementEdgewards</code></td><td>Place chaque module le plus près possible des capteurs, en montant vers le cloud si le nœud est saturé</td><td>B écrira une politique de placement « nœuds de confiance »</td></tr>
+<tr><td><code>exporterMesures</code></td><td>Calcule latence, énergie, coût, réseau et ajoute une ligne au CSV</td><td>Chacune garde le même format de CSV</td></tr>
+<tr><td>Paramètres <code>nbServices</code>, <code>nbPatientsParService</code>, <code>ecgIntervalMs</code></td><td>Taille de l'infrastructure et fréquence du capteur</td><td>Fixés une fois pour tout le projet</td></tr>
+</table></div>
+
+<h3>Lancer et faire varier le scénario</h3>
+<ol>
+<li>Dans IntelliJ, lancer <code>ScenarioBase.main()</code> : configuration par défaut (2 passerelles, 5 patients chacune, un échantillon ECG toutes les 20 ms).</li>
+<li>Pour tester une autre taille : Run → Edit Configurations → Program arguments, saisir par exemple <code>3 10 20 20000</code> (3 passerelles, 10 patients chacune, un ECG toutes les 20 ms, 20 000 MI par tuple DONNEES).</li>
+<li>Chaque exécution ajoute une ligne à <code>resultats/resultats.csv</code>, que l'on ouvre dans Excel ou LibreOffice (séparateur point-virgule).</li>
+</ol>
+<p>Le nom du scénario (<code>base_sans_securite</code>) est la première colonne du CSV : B et C utiliseront d'autres noms (<code>avec_chiffrement</code>, <code>attaque_ddos</code>…) pour que tous les résultats se retrouvent dans un seul fichier.</p>
+
+<h3>Où s'exécute analyse_ecg : le paramètre à connaître</h3>
+<p>Le paramètre <code>calculDonnees</code> (calcul du tuple DONNEES) décide où la politique de placement installe <code>analyse_ecg</code> : sur les passerelles, sur l'hôpital ou sur le cloud. La valeur par défaut, 20 000 MI, place l'analyse sur les passerelles : c'est le scénario fog qu'il faut pour la suite du projet. Mesures avec 2 passerelles, 5 patients chacun et un ECG toutes les 20 ms :</p>
+<div class="tablewrap"><table>
+<tr><th>calculDonnees (MI)</th><th>analyse_ecg s'exécute sur</th><th>Latence moyenne (ms)</th></tr>
+<tr><td>20 000</td><td>les passerelles service-0 et service-1</td><td>environ 32</td></tr>
+<tr><td>50 000</td><td>le serveur de l'hôpital</td><td>environ 296</td></tr>
+<tr><td>100 000</td><td>le cloud</td><td>environ 400 (393 à 414 selon les exécutions)</td></tr>
+</table></div>
+<p>Plus l'analyse est lourde, plus iFogSim la fait monter dans la hiérarchie, et la latence est environ neuf fois plus grande dès qu'elle quitte les passerelles : c'est l'intérêt du fog. Avec un calcul beaucoup plus léger, l'analyse reste sur le wearable du patient.</p>
+
+<h3>Résultats de référence obtenus</h3>
+<p>Sans sécurité, la latence moyenne de la boucle ECG → alarme est d'environ 229 ms pour 10 patients et monte à environ 767 ms pour 30 patients. Ces deux lignes sont le point de comparaison de B et C (simulation de 2000 ms, un échantillon ECG toutes les 5 ms).</p>
+<div class="tablewrap"><table>
+<tr><th>Configuration</th><th>Patients</th><th>Latence moyenne (ms)</th><th>Énergie totale (J)</th><th>Coût cloud</th><th>Usage réseau</th></tr>
+<tr><td>2 5 5 (arguments, ECG toutes les 5 ms)</td><td>10</td><td>229,05</td><td>5 492 235</td><td>826 575</td><td>196 139</td></tr>
+<tr><td>3 10 5</td><td>30</td><td>766,79</td><td>9 136 145</td><td>826 575</td><td>600 192</td></tr>
+</table></div>
+
+<h3>Comment lire ces mesures</h3>
+<ul>
+<li><strong>Latence</strong> : durée moyenne entre l'émission d'un échantillon ECG et le déclenchement de l'alarme. C'est la mesure principale : une sécurité trop lourde la fait monter, ce qui est critique pour une alerte médicale.</li>
+<li><strong>Énergie</strong> : somme de la consommation de tous les appareils ; le chiffrement la fera augmenter.</li>
+<li><strong>Coût cloud</strong> : identique dans les deux essais ; il changera si des modules sont déplacés vers le cloud.</li>
+<li><strong>Usage réseau</strong> : volume de données échangées par unité de temps ; il croît avec le nombre de patients et la taille des tuples.</li>
+</ul>
+<div class="callout">
+  <p>Les valeurs varient légèrement d'une exécution à l'autre (quelques dixièmes de ms sur la latence) : pour le rapport, répétez chaque configuration plusieurs fois et gardez la moyenne.</p>
+  <p>L'écart de latence entre 10 et 30 patients indique que les nœuds partagés commencent à saturer quand la charge triple ; cette explication est une lecture des chiffres, pas une mesure directe, à confirmer en faisant varier le nombre de patients par étapes.</p>
+</div>
+
+<h2 id="orga">Organisation, jalons et suite du projet</h2>
+<h3>Répartition des rôles</h3>
+<ul>
+<li><strong>Personne A</strong> : simulation de base (topologie, application, scénario de référence, mesures de base).</li>
+<li><strong>Personne B</strong> : mécanismes de sécurité (module de chiffrement et d'authentification, placement de confiance) et mesure de leur surcoût.</li>
+<li><strong>Personne C</strong> : attaques (DDoS, nœud compromis), détection et blocage, expériences comparatives, graphiques et tableaux.</li>
+</ul>
+<p>Le rapport se découpe pareil : chacun rédige la partie qui correspond à son code, et une personne relit et harmonise l'ensemble.</p>
+
+<h3>Jalons</h3>
+<div class="tablewrap"><table>
+<tr><th>Jalon</th><th>Contenu</th></tr>
+<tr><td>1</td><td>Environnement en place et scénario de base qui tourne (A)</td></tr>
+<tr><td>2</td><td>Sécurité ajoutée : chiffrement et placement de confiance (B)</td></tr>
+<tr><td>3</td><td>Attaques, détection et expériences comparatives (C)</td></tr>
+<tr><td>4</td><td>Rapport et présentation ; la dernière semaine est réservée à l'intégration et à la rédaction</td></tr>
+</table></div>
+
+<h3>Règles d'intégration</h3>
+<ul>
+<li>Interfaces d'abord : se mettre d'accord dès le début sur les noms des appareils, des modules et des tuples, pour que le travail de B et C s'emboîte sur celui de A.</li>
+<li>Tous les résultats dans le même fichier <code>resultats/resultats.csv</code>, avec le format de colonnes du scénario de base.</li>
+<li>Paramètres des expériences (nombre de capteurs, durée de simulation) fixés une fois pour tout le projet.</li>
+<li>Point rapide de 15 minutes 2 à 3 fois par semaine, et un tableau de tâches partagé (Trello, GitHub Projects ou Google Sheet).</li>
+</ul>
+
+<div class="callout warn">
+  <p><strong>À venir dans ce guide :</strong> la partie 3 (tâche de B : module <code>securite</code>, tuples alourdis, placement de confiance) et la partie 4 (tâche de C : attaques, détection, graphiques).</p>
+</div>
+
+</div>
+<script>
+document.getElementById('copybtn').addEventListener('click',function(){
+  var b=this,t=document.getElementById('code').innerText;
+  function ok(){b.textContent='Copié';setTimeout(function(){b.textContent='Copier le code'},1500)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){})}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePortfolio - DApp</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Ethers.js via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.14.0/ethers.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1> SecurePortfolio</h1>
+        <p>Plateforme décentralisée de gestion sécurisée des portfolios</p>
+        <div id="wallet-info">
+            <span id="network-badge">Non connecté</span>
+            <span id="address-display">-</span>
+        </div>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" data-tab="candidate">🎓 Candidate Dashboard</button>
+        <button class="tab-btn" data-tab="recruiter"> Recruiter Dashboard</button>
+        <button class="tab-btn" data-tab="verification"> Verification Dashboard</button>
+    </nav>
+
+    <main>
+        <!-- CANDIDATE DASHBOARD -->
+        <section id="candidate" class="tab-content active">
+            <h2>Candidate Dashboard</h2>
+            
+            <div class="card">
+                <h3>1. Créer le portfolio</h3>
+                <label>Fichier ZIP du dossier :</label>
+                <input type="file" id="zip-file" accept=".zip">
+                <button id="btn-encrypt-upload"> Chiffrer & Uploader sur IPFS</button>
+                <div id="upload-status"></div>
+            </div>
+
+            <div class="card">
+                <h3>2. Enregistrer sur la blockchain</h3>
+                <label>CID IPFS :</label>
+                <input type="text" id="ipfs-cid" placeholder="bafybei...">
+                <label>Hash Keccak-256 :</label>
+                <input type="text" id="portfolio-hash" placeholder="0x...">
+                <button id="btn-create-portfolio">⛓️ Créer le portfolio</button>
+                <div id="portfolio-status"></div>
+            </div>
+
+            <div class="card">
+                <h3>3. Gérer les accès</h3>
+                <label>Adresse du recruteur :</label>
+                <input type="text" id="recruiter-address" placeholder="0x...">
+                <button id="btn-authorize"> Autoriser</button>
+                <button id="btn-revoke"> Révoquer</button>
+                <div id="access-status"></div>
+            </div>
+        </section>
+
+        <!-- RECRUITER DASHBOARD -->
+        <section id="recruiter" class="tab-content">
+            <h2>Recruiter Dashboard</h2>
+            
+            <div class="card">
+                <h3>1. Consulter un dossier</h3>
+                <label>Adresse du candidat :</label>
+                <input type="text" id="candidate-address-recruiter" placeholder="0x...">
+                <button id="btn-get-portfolio"> Consulter le portfolio</button>
+                <div id="portfolio-data"></div>
+            </div>
+
+            <div class="card">
+                <h3>2. Télécharger & Vérifier</h3>
+                <button id="btn-download"> Télécharger depuis IPFS</button>
+                <div id="download-status"></div>
+            </div>
+
+            <div class="card">
+                <h3>3. Déchiffrer le dossier</h3>
+                <label>Clé AES (reçue du candidat) :</label>
+                <input type="text" id="aes-key" placeholder="Clé hexadécimale...">
+                <button id="btn-decrypt"> Déchiffrer</button>
+                <div id="decrypt-status"></div>
+            </div>
+        </section>
+
+        <!-- VERIFICATION DASHBOARD -->
+        <section id="verification" class="tab-content">
+            <h2>Verification Dashboard</h2>
+            
+            <div class="card">
+                <h3>Vérifier l'intégrité d'un portfolio</h3>
+                <label>Adresse du candidat :</label>
+                <input type="text" id="candidate-address-verify" placeholder="0x...">
+                <label>Hash à vérifier :</label>
+                <input type="text" id="hash-to-verify" placeholder="0x...">
+                <button id="btn-verify"> Vérifier</button>
+                <div id="verification-result"></div>
+            </div>
+
+            <div class="card">
+                <h3>Informations du portfolio</h3>
+                <label>Adresse du candidat :</label>
+                <input type="text" id="candidate-address-info" placeholder="0x...">
+                <button id="btn-get-info"> Obtenir les infos</button>
+                <div id="portfolio-info"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>SecurePortfolio - ENIAD IRSI - Prof. Mohamed Fartitchou</p>
+    </footer>
+
+    <script src="js/crypto.js"></script>
+    <script src="js/ipfs.js"></script>
+    <script src="js/contract.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

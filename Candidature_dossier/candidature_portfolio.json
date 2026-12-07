@@ -1,0 +1,182 @@
+{
+  "candidate": {
+    "personalInfo": {
+      "fullName": "Soukaina El Amrani",
+      "dateOfBirth": "2003-05-15",
+      "nationality": "Marocaine",
+      "gender": "Féminin",
+      "email": "soukaina.elamrani@example.com",
+      "phone": "+212 6 XX XX XX XX",
+      "address": {
+        "street": "Rue Exemple 123",
+        "city": "Meknès",
+        "postalCode": "50000",
+        "country": "Maroc"
+      },
+      "linkedin": "https://linkedin.com/in/soukaina-elamrani",
+      "github": "https://github.com/soukaina-dev"
+    },
+    "academicInfo": {
+      "currentEducation": {
+        "institution": "ENIAD - École Nationale d'Ingénieurs Appliqués de Meknès",
+        "program": "Ingénierie Réseaux et Sécurité Informatique (IRSI)",
+        "level": "Cycle Ingénieur",
+        "year": "2024-2027",
+        "semester": "S5",
+        "gpa": "15.2/20",
+        "expectedGraduation": "2027"
+      },
+      "previousEducation": [
+        {
+          "institution": "Lycée Hassan II, Meknès",
+          "program": "Baccalauréat Sciences Mathématiques A",
+          "year": "2021",
+          "grade": "16.5/20"
+        }
+      ],
+      "certifications": [
+        {
+          "name": "Cisco CCNA - Introduction to Networks",
+          "issuer": "Cisco Networking Academy",
+          "date": "2024-06-15",
+          "credentialId": "CCNA-2024-XXXXX"
+        },
+        {
+          "name": "CompTIA Security+ (en cours)",
+          "issuer": "CompTIA",
+          "date": "2025-01-01",
+          "status": "In Progress"
+        }
+      ]
+    },
+    "professionalExperience": {
+      "internships": [
+        {
+          "company": "Maroc Telecom - Direction IT",
+          "position": "Stagiaire en Administration Réseau",
+          "startDate": "2024-07-01",
+          "endDate": "2024-08-31",
+          "duration": "2 mois",
+          "location": "Rabat, Maroc",
+          "description": "Configuration et maintenance des équipements réseau Cisco, mise en place de VLANs, documentation des procédures de sécurité.",
+          "skills": ["Cisco IOS", "VLAN", "Routing", "Documentation"]
+        },
+        {
+          "company": "OCP Group - Département Cybersécurité",
+          "position": "Stagiaire en Sécurité Informatique",
+          "startDate": "2025-07-01",
+          "endDate": "2025-08-31",
+          "duration": "2 mois",
+          "location": "Casablanca, Maroc",
+          "description": "Audit de sécurité, tests de pénétration, mise en place de politiques de sécurité, analyse des vulnérabilités.",
+          "skills": ["Pentesting", "Kali Linux", "Nessus", "OWASP"]
+        }
+      ]
+    },
+    "projects": [
+      {
+        "title": "IoT Security Monitoring System",
+        "category": "IoT_Project",
+        "description": "Système de surveillance de sécurité pour dispositifs IoT basé sur Raspberry Pi avec détection d'intrusions et alertes en temps réel.",
+        "technologies": ["Python", "Raspberry Pi", "MQTT", "TensorFlow", "Docker"],
+        "github": "https://github.com/soukaina-dev/iot-security-monitor",
+        "date": "2024-11-15",
+        "teamSize": 3,
+        "role": "Lead Developer & Security Architect"
+      },
+      {
+        "title": "Cloud Infrastructure Deployment",
+        "category": "Cloud_Project",
+        "description": "Déploiement d'une infrastructure cloud multi-cloud avec AWS et Azure, incluant conteneurisation Docker, orchestration Kubernetes et CI/CD.",
+        "technologies": ["AWS", "Azure", "Docker", "Kubernetes", "Terraform", "Jenkins"],
+        "github": "https://github.com/soukaina-dev/cloud-deployment",
+        "date": "2025-03-20",
+        "teamSize": 3,
+        "role": "DevOps Engineer"
+      },
+      {
+        "title": "SecurePortfolio - Blockchain Document Verification",
+        "category": "Blockchain_Project",
+        "description": "Plateforme décentralisée de gestion sécurisée des portfolios professionnels utilisant Ethereum Layer 2 (zkSync), IPFS et chiffrement AES-256-GCM.",
+        "technologies": ["Solidity", "Ethereum", "zkSync Era", "IPFS", "Pinata", "AES-256-GCM", "React", "Ethers.js"],
+        "github": "https://github.com/soukaina-dev/secure-portfolio",
+        "date": "2026-12-08",
+        "teamSize": 3,
+        "role": "Blockchain Developer & Security Engineer"
+      }
+    ],
+    "skills": {
+      "technical": [
+        "Administration Réseau (Cisco, Juniper)",
+        "Cybersécurité (Pentesting, Audit)",
+        "Cloud Computing (AWS, Azure)",
+        "Conteneurisation (Docker, Kubernetes)",
+        "Blockchain (Ethereum, Solidity, Smart Contracts)",
+        "Programmation (Python, JavaScript, C++)",
+        "Systèmes d'exploitation (Linux, Windows Server)",
+        "Virtualisation (VMware, VirtualBox)"
+      ],
+      "languages": [
+        {
+          "language": "Arabe",
+          "level": "Natif"
+        },
+        {
+          "language": "Français",
+          "level": "Courant (C1)"
+        },
+        {
+          "language": "Anglais",
+          "level": "Avancé (B2)"
+        },
+        {
+          "language": "Darija Marocain",
+          "level": "Natif"
+        }
+      ],
+      "softSkills": [
+        "Travail d'équipe",
+        "Résolution de problèmes",
+        "Gestion de projet",
+        "Communication technique",
+        "Apprentissage continu"
+      ]
+    },
+    "motivation": {
+      "coverLetter": {
+        "title": "Lettre de Motivation - Stage Ingénieur Cybersécurité",
+        "summary": "Passionnée par la cybersécurité et les technologies blockchain, je cherche à appliquer mes compétences en sécurité réseau et développement décentralisé dans un environnement professionnel innovant.",
+        "keyPoints": [
+          "Formation solide en ingénierie réseaux et sécurité",
+          "Expérience pratique en administration réseau et pentesting",
+          "Projets académiques en blockchain et cloud computing",
+          "Capacité à travailler en équipe pluridisciplinaire"
+        ]
+      },
+      "careerObjective": "Devenir Ingénieure Cybersécurité spécialisée en sécurité des infrastructures cloud et blockchain, contribuant à la protection des systèmes d'information critiques."
+    },
+    "metadata": {
+      "portfolioVersion": "1.0",
+      "createdAt": "2026-12-08T10:30:00Z",
+      "lastUpdated": "2026-12-08T10:30:00Z",
+      "documentsIncluded": [
+        "CV.pdf",
+        "Identity_Document.pdf",
+        "Baccalaureate.pdf",
+        "Enrollment_Certificate.pdf",
+        "Transcript_S5.pdf",
+        "Transcript_S6.pdf",
+        "Transcript_S7.pdf",
+        "Internship_Certificate.pdf",
+        "Cover_Letter.pdf",
+        "Motivation_Letter.pdf",
+        "IoT_Project.pdf",
+        "Cloud_Project.pdf",
+        "Blockchain_Project.pdf"
+      ],
+      "encryptionStatus": "AES-256-GCM Encrypted",
+      "storageLocation": "IPFS (Pinata)",
+      "blockchainNetwork": "zkSync Era Sepolia (Chain ID: 300)"
+    }
+  }
+}
